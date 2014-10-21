@@ -1,0 +1,7 @@
+The radtools package provides a set of tools for data conversion and analysis of [http://en.wikipedia.org/wiki/Restriction_site_associated_DNA_markers RAD] (restriction site associated DNA markers).
+
+Scripts in the package:
+* [[preprocess_ddradtags]]
+* [[DBR_simulation]]
+* [[stacks2fasta]]
+* [[arpsampler]]
