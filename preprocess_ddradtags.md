@@ -1,11 +1,33 @@
 This script is dedicated to demultiplexing and PCR-duplicate-filtering of the RAD-Seq data obtained according to the protocol in [Schweyen H, Rozenberg A, Leese F (2014) Detection and removal of PCR duplicates in population genomic ddRAD studies by addition of a degenerate base region (DBR) in sequencing adapters. *Biol Bull* **227**(2):146-160](http://www.biolbull.org/content/227/2/146.long).
 
 Mandatory arguments
----------
+-------------------
 
 | Arg | Briefy        | Description                                                                                                                                                                                        | Example                                                |
 |-----|---------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------|
-| **l** | Left fq-file  | Left (first) reads for the paired-end library: it must be in fastq format and may optionally be gzipped                                                                                            | myRADlib_index10_1.fq.gz |
-| **r** | Right fq-file | Same as above, but for the second reads in pairs                                                                                                                                                   | myRADlib_index10_2.fq.gz |
-| **b** | Barcode file  | A file describing which barcodes belong to which individual (see [below](preprocess_ddradtags#barcode-files))                                                                                                                            | my_barcodes.txt                                        |
-| **i** | DBR sequence  | Sequence of the degenerate base region, which used for PCR duplicate detection. The standard [IUPAC codes](http://www.bioinformatics.org/sms/iupac.html) are expected to denote variable positions | NNNNNHMMGG                                             |
+| **-l** | Left fq-file  | Left (first) reads for the paired-end library: it must be in fastq format and may optionally be gzipped                                                                                            | myRADlib_index10_1.fq.gz |
+| **-r** | Right fq-file | Same as above, but for the second reads in pairs                                                                                                                                                   | myRADlib_index10_2.fq.gz |
+| **-b** | Barcode file  | A file describing which barcodes belong to which individual (see [below](preprocess_ddradtags#barcode-files))                                                                                                                            | my_barcodes.txt                                        |
+| **-i** | DBR sequence  | Sequence of the degenerate base region, which used for PCR duplicate detection. The standard [IUPAC codes](http://www.bioinformatics.org/sms/iupac.html) are expected to denote variable positions | NNNNNHMMGG                                             |
+
+Optional arguments
+------------------
+
+| Arg        | Briefly                       | Description                                                                                                                                                                                                                        | Accepted values | Default |
+|------------|-------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------|----|
+| **-m**     | Matching length               | Block size used when detecting reads belonging to the same locus and allele. At least two out of three blocks of the first bases are required to be identical for the reads stemming from the same locus to be identified as such. | Integer                 | 10 |
+| **-x**     | Mismatches in DBR             | Number of mismatches allowed when searching for DBR in a read                                                                                                                                                                      | Integer                 | 1  |
+| **-y**     | Allowed mismatches in barcode | Number of mismatches allowed when searching for barcodes                                                                                                                                                                           | Integer                 | 1  |
+| **-s**     | deprecated                    |                                                                                                                                                                                                                                    |                         |    |
+| **-t**     | Tolerated barcode shift       | If the barcode is shofted due to a sequencing error, it will be searched for within this number of positions                                                                                                                       | Integer                 | 1  |
+| **-lt**    | Left trim length              | Trim left (first) reads to this length in bp                                                                                                                                                                                       | Integer                 | 90 |
+| **-rt**    | Left trim length              | Trim right (first) reads to this length in bp                                                                                                                                                                                      | Integer                 | 90 |
+| **-lrest** | Left restriction site         | Check for incomplete restriction for the left restrictase                                                                                                                                                                          | [ATGC]+                 | no |
+| **-rrest** | Right restriction site        | Check for incomplete restriction for the right restrictase                                                                                                                                                                         | [ATGC]+                 | no |
+| **-gz**    | gzip output files             |                                                                                                                                                                                                                               | [y\|n]                       | y |
+
+Barcode files
+-------------
+
+Output files
+------------
