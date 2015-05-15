@@ -1,10 +1,27 @@
-This script is dedicated to demultiplexing and PCR-duplicate-filtering of the RAD-Seq data obtained according to the protocol in [Schweyen H, Rozenberg A, Leese F (2014) Detection and removal of PCR duplicates in population genomic ddRAD studies by addition of a degenerate base region (DBR) in sequencing adapters. *Biol Bull* **227**(2):146-160](http://www.biolbull.org/content/227/2/146.long).
+This script is dedicated to demultiplexing and PCR-duplicate-filtering of the RAD-Seq data obtained according to the protocol in Schweyen H, Rozenberg A, Leese F (2014) [Detection and removal of PCR duplicates in population genomic ddRAD studies by addition of a degenerate base region (DBR) in sequencing adapters](http://www.biolbull.org/content/227/2/146.long). *Biol Bull* **227**(2):146-160.
 
 Library construct
 -----------------
 
-The procedures and the idea are described in detail in [the paper](http://www.biolbull.org/content/227/2/146.long).
+The procedures and the idea are described in detail in [the paper](http://www.biolbull.org/content/227/2/146.long). The resulting left (first) reads are of the following general form:
 
+    barcode-Ins-insert
+
+where:
+
+* _barcode_ is the inline barcode;
+* _Ins_ are 0-3 bases added to avoid sequencer laser blinding
+* _insert_ — the 5' end (from the rare cutter) of the restriction fragment
+
+The right (second) reads look like this:
+
+    Ins-DBR-insert
+
+* _Ins_ — as above
+* _DBR_ is the a Degenerate Base Region used to differentiate PCR duplicates
+* _insert_ — the 3' end (from the frequent cutter) of the restriction fragment
+
+Each read pair has in addition an index based on the short index read. preprocess_ddradtags accepts input files which are already processed by Casava which normally carries out the first step of demultiplexing: separating the reads based on their index read.
 
 Mandatory arguments
 -------------------
@@ -35,7 +52,7 @@ Optional arguments
 Barcode files
 -------------
 
-Barcode files must be organized as follows:
+One barcode file corresponds to a single index (see [above](preprocess_ddradtags#library-construct)). It must be organized as follows:
 
         6
         GATCAGGAC 1 0 Spec1
