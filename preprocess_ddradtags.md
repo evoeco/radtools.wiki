@@ -1,0 +1,11 @@
+This script is dedicated to demultiplexing and PCR-duplicate-filtering of the RAD-Seq data obtained according to the protocol in [Schweyen H, Rozenberg A, Leese F (2014) Detection and removal of PCR duplicates in population genomic ddRAD studies by addition of a degenerate base region (DBR) in sequencing adapters. *Biol Bull* **227**(2):146-160](http://www.biolbull.org/content/227/2/146.long).
+
+Mandatory arguments
+---------
+
+| Arg | Briefy        | Description                                                                                                                                                                                        | Example                                                |
+|-----|---------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------|
+| **l** | Left fq-file  | Left (first) reads for the paired-end library: it must be in fastq format and may optionally be gzipped                                                                                            | NG-1234_ddRAD_myRADlib_index10_lib12345_1234_1_1.fq.gz |
+| **r** | Right fq-file | Same as above, but for the second reads in pairs                                                                                                                                                   | NG-1234_ddRAD_myRADlib_index10_lib12345_1234_1_2.fq.gz |
+| **b** | Barcode file  | A file describing which barcodes belong to which individual (see [below](preprocess_ddradtags#barcode-files))                                                                                                                            | my_barcodes.txt                                        |
+| **i** | DBR sequence  | Sequence of the degenerate base region, which used for PCR duplicate detection. The standard [IUPAC codes](http://www.bioinformatics.org/sms/iupac.html) are expected to denote variable positions | NNNNNHMMGG                                             |
