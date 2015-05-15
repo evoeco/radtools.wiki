@@ -1,5 +1,11 @@
 This script is dedicated to demultiplexing and PCR-duplicate-filtering of the RAD-Seq data obtained according to the protocol in [Schweyen H, Rozenberg A, Leese F (2014) Detection and removal of PCR duplicates in population genomic ddRAD studies by addition of a degenerate base region (DBR) in sequencing adapters. *Biol Bull* **227**(2):146-160](http://www.biolbull.org/content/227/2/146.long).
 
+Library construct
+-----------------
+
+The procedures and the idea are described in detail in [the paper](http://www.biolbull.org/content/227/2/146.long).
+
+
 Mandatory arguments
 -------------------
 
@@ -28,6 +34,20 @@ Optional arguments
 
 Barcode files
 -------------
+
+Barcode files must be organized as follows:
+
+        6
+        GATCAGGAC 1 0 Spec1
+        GGCTACC   1 1 Spec2
+        GTTTCG    1 2 Spec6
+
+The first line denotes the number of the bases in the barcode itself. Every following row corresponds to one individual and has the following four columns separated by whitespace characters:
+
+* its in-line P5 barcode sequence + Ins (bases added to avoid laser blinding — see [above](preprocess_ddradtags#library-construct));
+* a flag indicating whether (1) or not (0) this individual was tagged with the DBR;
+* number of P7 Ins (again, see [the scheme above](preprocess_ddradtags#library-construct)),
+* and finally, the name of the specimen (don't use special symbols outside of the set `[a-zA-Z_0-9\-]` when naming your individuals).
 
 Output files
 ------------
