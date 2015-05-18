@@ -86,5 +86,9 @@ Problematic reads:
 | **wob** | **W**ith**o**ut **b**arcode       | For the pair of input files | Reads without identifiable barcode (named by the names of two input files)                                                                                                         |
 | **woi** | **W**ith**o**ut **I**NTRO (DBR)   | For each specimen           | Reads without identifiable DBR                                                                                                              |
 | **lur** | **L**eft **u**nder-**r**estricted | For each specimen           | Reads contain cut-sites of the left restrictase (rare cutter) ([-lrest](preprocess_ddradtags#optional-arguments))                           |
-| **rur** | **R**eft **u**nder-**r**estricted | For each specimen           | Reads contain cut-sites of the right restrictase (frequent cutter) ([-rrest](preprocess_ddradtags#optional-arguments))                      |
+| **rur** | **R**ight **u**nder-**r**estricted | For each specimen           | Reads contain cut-sites of the right restrictase (frequent cutter) ([-rrest](preprocess_ddradtags#optional-arguments))                      |
 | **abb** | Too **abb**reviated               | For each specimen           | Reads shorter than the specified [-lt](preprocess_ddradtags#optional-arguments) or [-rt](preprocess_ddradtags#optional-arguments), respectively |
+
+The script itself outputs read counts for the the above mentioned files to STDOUT, along with numbers of all reads, unique reads and "loci" (as difined by the -m parameter) per individual.
+
+How equal the concrete DBR sequences are distributed can be controlled with the aid of the single output file suffixed **int**. It contains individual DBR sequences encountered in the library and their counts.
