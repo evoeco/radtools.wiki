@@ -1,5 +1,15 @@
 This script can be used for demultiplexing and PCR-duplicate-filtering of the RAD-Seq data obtained according to the protocol in Schweyen H, Rozenberg A, Leese F (2014) [Detection and removal of PCR duplicates in population genomic ddRAD studies by addition of a degenerate base region (DBR) in sequencing adapters](http://www.biolbull.org/content/227/2/146.long). *Biol Bull* **227**(2):146-160.
 
+Table of contents
+-----------------
+
+- [Library construct](#library-construct)
+- [Detection of PCR duplicates](#detection-of-pcr-duplicates)
+- [Mandatory arguments](#mandatory-arguments)
+- [Optional arguments](#optional-arguments)
+- [Barcode files](#barcode-files)
+- [Output](#output)
+
 Library construct
 -----------------
 
@@ -25,6 +35,15 @@ If the above constructs are recognized by the script it outputs only sequences f
 
 Each read pair has in addition an _index_ which is read as a separate index read. preprocess_ddradtags accepts input files which are already processed by Casava which normally carries out the first step of demultiplexing: separating the reads based on their index read.
 
+Detection of PCR duplicates
+---------------------------
+
+To remove PCR duplicates the scripts defines what can be in the first approximation called "loci". The logic is: if two reads belong to the same individual, same "locus" and bear identical (or too similar) DBRs they are assumed to be likely duplicates and only one of them is retained for the output.
+
+"Loci" are defined based on the first three blocks of **-m** bases. If we take the default of 10 bases in one block, the script will extract for each read the first, second and third block of 10 bases and compare them to already collected "loci" for this individual. Any two out of the three such blocks are required to be identical (`---++++++`, `+++------`, `+++---+++` or `+++++++++`) for that read to be assigned to a particular locus. If no matches are found, the program initiates a new one with three blocks found in the read.
+
+With this strategy the script is able to tolerate sequencing errors between copies of the same templates. Nevertheless, this approach should not be considered as a genuine assembly. It works in a single pass and utilizes hashes, which means two things: it is very quick, but is not guarantied to bring real locus assignments in each case.
+
 Mandatory arguments
 -------------------
 
@@ -32,7 +51,7 @@ Mandatory arguments
 |-----|---------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------|
 | **-l** | Left fq-file  | Left (first) reads for the paired-end library: it must be in fastq format and may optionally be gzipped                                                                                            | myRADlib_index10_1.fq.gz |
 | **-r** | Right fq-file | Same as above, but for the second reads in pairs                                                                                                                                                   | myRADlib_index10_2.fq.gz |
-| **-b** | Barcode file  | A file describing which barcodes belong to which individual (see [below](preprocess_ddradtags#barcode-files))                                                                                                                            | my_barcodes.txt                                        |
+| **-b** | Barcode file  | A file describing which barcodes belong to which individuals (see [below](#barcode-files))                                                                                                                            | my_barcodes.txt                                        |
 | **-i** | DBR sequence  | Sequence of the Degenerate Base Region, which is used for PCR duplicate detection. The standard [IUPAC codes](http://www.bioinformatics.org/sms/iupac.html) are expected to denote variable positions | NNNNNHMMGG                                             |
 
 Optional arguments
@@ -40,7 +59,7 @@ Optional arguments
 
 | Arg        | Briefly                       | Description                                                                                                                                                                                                                        | Accepted values | Default |
 |------------|-------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------|----|
-| **-m**     | Matching length               | Block size used when detecting reads belonging to the same locus and allele. At least two out of three blocks of the first bases are required to be identical for the reads stemming from the same locus to be identified as such. | Integer                 | 10 |
+| **-m**     | Matching length               | Block size used when detecting reads belonging to the same locus. [See above](#detection-of-pcr-duplicates). | Integer                 | 10 |
 | **-x**     | Mismatches in DBR             | Number of mismatches allowed when searching for DBR in a read                                                                                                                                                                      | Integer                 | 1  |
 | **-y**     | Allowed mismatches in barcode | Number of mismatches allowed when searching for barcodes                                                                                                                                                                           | Integer                 | 1  | |                                                                                                                                                                                                                                    |                         |    |
 | **-t**     | Tolerated barcode shift       | If the barcode is shifted due to a sequencing error, it will be searched for within this number of positions                                                                                                                       | Integer                 | 1  |
@@ -53,7 +72,7 @@ Optional arguments
 Barcode files
 -------------
 
-One barcode file corresponds to a single index (see [above](preprocess_ddradtags#library-construct)). It must be organized as follows:
+One barcode file corresponds to a single index (see [above](#library-construct)). It must be organized as follows:
 
         6
         GATCAGGAC 1 0 Spec1
@@ -62,9 +81,9 @@ One barcode file corresponds to a single index (see [above](preprocess_ddradtags
 
 The first line denotes the number of the bases in the barcode itself. Each one of the following rows corresponds to one individual and has the following four columns separated by whitespace characters:
 
-* in-line P5 barcode sequence + Ins (bases added to avoid laser blinding — see [above](preprocess_ddradtags#library-construct));
+* in-line P5 barcode sequence + Ins (bases added to avoid laser blinding — see [above](#library-construct));
 * a flag indicating whether (1) or not (0) this individual was tagged with the DBR;
-* number of P7 Ins (again, see [the scheme above](preprocess_ddradtags#library-construct)),
+* number of P7 Ins (again, see [the scheme above](#library-construct)),
 * and finally, the name of the specimen (don't use special symbols outside of the set `[a-zA-Z_0-9\-]` when naming your individuals).
 
 Output
@@ -77,7 +96,7 @@ File suffixes used for read pairs without problems:
 | Prefix  | Mnemonics                                | Scope             | Description                                                                                                   |
 |---------|------------------------------------------|-------------------|---------------------------------------------------------------------------------------------------------------|
 | **wbi** | **W**ith **b**arcode and **I**NTRO (DBR) | For each specimen | Demltiplexed reads without PCR duplicates                                                                     |
-| **noi** | **No** **I**NTRO (DBR)                   | For each specimen | Demltiplexed reads, no duplicate detection was requested ([DBR-flag = 0](preprocess_ddradtags#barcode-files)) |
+| **noi** | **No** **I**NTRO (DBR)                   | For each specimen | Demltiplexed reads, no duplicate detection was requested ([DBR-flag = 0](#barcode-files)) |
 
 Problematic reads:
 
@@ -85,9 +104,9 @@ Problematic reads:
 |---------|-----------------------------------|-----------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
 | **wob** | **W**ith**o**ut **b**arcode       | For the pair of input files | Reads without identifiable barcode (named by the names of two input files)                                                                                                         |
 | **woi** | **W**ith**o**ut **I**NTRO (DBR)   | For each specimen           | Reads without identifiable DBR                                                                                                              |
-| **lur** | **L**eft **u**nder-**r**estricted | For each specimen           | Reads contain cut-sites of the left restrictase (rare cutter) ([-lrest](preprocess_ddradtags#optional-arguments))                           |
-| **rur** | **R**ight **u**nder-**r**estricted | For each specimen           | Reads contain cut-sites of the right restrictase (frequent cutter) ([-rrest](preprocess_ddradtags#optional-arguments))                      |
-| **abb** | Too **abb**reviated               | For each specimen           | Reads shorter than the specified [-lt](preprocess_ddradtags#optional-arguments) or [-rt](preprocess_ddradtags#optional-arguments), respectively |
+| **lur** | **L**eft **u**nder-**r**estricted | For each specimen           | Reads contain cut-sites of the left restrictase (rare cutter) ([-lrest](#optional-arguments))                           |
+| **rur** | **R**ight **u**nder-**r**estricted | For each specimen           | Reads contain cut-sites of the right restrictase (frequent cutter) ([-rrest](#optional-arguments))                      |
+| **abb** | Too **abb**reviated               | For each specimen           | Reads shorter than the specified [-lt](#optional-arguments) or [-rt](#optional-arguments), respectively |
 
 The script itself outputs read counts for the the above mentioned files to STDOUT, along with numbers of all reads, unique reads and "loci" (as difined by the -m parameter) per individual.
 
