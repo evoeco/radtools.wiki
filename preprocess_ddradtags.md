@@ -40,14 +40,14 @@ Detection of PCR duplicates
 
 To remove PCR duplicates the scripts defines what can be in the first approximation called "loci". The logic is: if two reads belong to the same individual, same "locus" and bear identical (or too similar) DBRs they are assumed to be likely duplicates and only one of them is retained for the output.
 
-"Loci" are defined based on the first three blocks of **-m** bases. If we take the default of 10 bases in one block, the script will extract for each read the first, second and third block of 10 bases and compare them to already collected "loci" for this individual. Any two out of the three such blocks are required to be identical (`---++++++`, `+++------`, `+++---+++` or `+++++++++`) for that read to be assigned to a particular locus. If no matches are found, the program initiates a new one with three blocks found in the read.
+"Loci" are defined based on the first three blocks of **-m** bases. If we take the default of 10 bases in one block, the script will extract for each read the first, second and third block of 10 bases and compare them to already collected "loci" for this individual. Any two out of the three such blocks are required to be identical (`-++`, `+-+`, `++-` or `+++`) for that read to be assigned to a particular locus. If no matches are found, the program initiates a new one with three blocks found in the read.
 
-With this strategy the script is able to tolerate sequencing errors between copies of the same templates. Nevertheless, this approach should not be considered as a genuine assembly. It works in a single pass and utilizes hashes, which means two things: it is very quick, but is not guarantied to bring real locus assignments in each case.
+With this strategy the script is able to tolerate sequencing errors between copies of the same templates. Nevertheless, this approach should not be considered as a genuine assembly. It works in a single pass and utilizes hashes, which means two things: it is very quick, but is not guaranteed to bring real locus assignments in each case.
 
 Mandatory arguments
 -------------------
 
-| Arg | Briefy        | Description                                                                                                                                                                                        | Example                                                |
+| Arg | Briefly       | Description                                                                                                                                                                                        | Example                                                |
 |-----|---------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------|
 | **-l** | Left fq-file  | Left (first) reads for the paired-end library: it must be in fastq format and may optionally be gzipped                                                                                            | myRADlib_index10_1.fq.gz |
 | **-r** | Right fq-file | Same as above, but for the second reads in pairs                                                                                                                                                   | myRADlib_index10_2.fq.gz |
@@ -64,9 +64,9 @@ Optional arguments
 | **-y**     | Allowed mismatches in barcode | Number of mismatches allowed when searching for barcodes                                                                                                                                                                           | Integer                 | 1  | |                                                                                                                                                                                                                                    |                         |    |
 | **-t**     | Tolerated barcode shift       | If the barcode is shifted due to a sequencing error, it will be searched for within this number of positions                                                                                                                       | Integer                 | 1  |
 | **-lt**    | Left trim length              | Trim left (first) reads to this length in bp                                                                                                                                                                                       | Integer                 | 90 |
-| **-rt**    | Left trim length              | Trim right (first) reads to this length in bp                                                                                                                                                                                      | Integer                 | 90 |
-| **-lrest** | Left restriction site         | Check for incomplete restriction for the left restrictase                                                                                                                                                                          | [ATGC]+                 | no |
-| **-rrest** | Right restriction site        | Check for incomplete restriction for the right restrictase                                                                                                                                                                         | [ATGC]+                 | no |
+| **-rt**    | Left trim length              | Trim right (second) reads to this length in bp                                                                                                                                                                                      | Integer                 | 90 |
+| **-lrest** | Left restriction site         | Check for incomplete restriction for the left restriction enzyme                                                                                                                                                                          | [ATGC]+                 | no |
+| **-rrest** | Right restriction site        | Check for incomplete restriction for the right restriction enzyme                                                                                                                                                                         | [ATGC]+                 | no |
 | **-gz**    | gzip output files             |                                                                                                                                                                                                                               | [y\|n]                       | y |
 
 Barcode files
@@ -95,8 +95,8 @@ File suffixes used for read pairs without problems:
 
 | Prefix  | Mnemonics                                | Scope             | Description                                                                                                   |
 |---------|------------------------------------------|-------------------|---------------------------------------------------------------------------------------------------------------|
-| **wbi** | **W**ith **b**arcode and **I**NTRO (DBR) | For each specimen | Demltiplexed reads without PCR duplicates                                                                     |
-| **noi** | **No** **I**NTRO (DBR)                   | For each specimen | Demltiplexed reads, no duplicate detection was requested ([DBR-flag = 0](#barcode-files)) |
+| **wbi** | **W**ith **b**arcode and **I**NTRO (DBR) | For each specimen | Demultiplexed reads without PCR duplicates                                                                     |
+| **noi** | **No** **I**NTRO (DBR)                   | For each specimen | Demultiplexed reads, no duplicate detection was requested ([DBR-flag = 0](#barcode-files)) |
 
 Problematic reads:
 
@@ -108,6 +108,6 @@ Problematic reads:
 | **rur** | **R**ight **u**nder-**r**estricted | For each specimen           | Reads contain cut-sites of the right restrictase (frequent cutter) ([-rrest](#optional-arguments))                      |
 | **abb** | Too **abb**reviated               | For each specimen           | Reads shorter than the specified [-lt](#optional-arguments) or [-rt](#optional-arguments), respectively |
 
-The script itself outputs read counts for the the above mentioned files to STDOUT, along with numbers of all reads, unique reads and "loci" (as difined by the -m parameter) per individual.
+The script itself outputs read counts for the the above mentioned files to STDOUT, along with numbers of all reads, unique reads and "loci" (as defined by the -m parameter) per individual.
 
 How equal the concrete DBR sequences are distributed can be controlled with the aid of the single output file suffixed **int**. It contains individual DBR sequences encountered in the library and their counts.
